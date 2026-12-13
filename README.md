@@ -16,7 +16,7 @@ Requirements: Python 3.10+ standard library only. No packages to install.
 git clone https://github.com/sdbzd/long-tail-ledger.git
 cd long-tail-ledger
 python3 long_tail_ledger.py fixture          # offline demo, labelled SAMPLE DATA
-python3 -m unittest discover -s tests -v     # 11 tests, no network, no key
+python3 -m unittest discover -s tests -v     # 12 tests, no network, no key
 ```
 
 Optional output file:
@@ -29,20 +29,21 @@ python3 long_tail_ledger.py fixture --output samples/sample_memo.md
 
 See `.env.example` — placeholder names only, never commit a real key:
 
-- `COINGECKO_API_KEY=replace-with-your-key`
-- `SOLANA_RPC_URL=https://your-read-only-rpc.example`
-- `LONG_TAIL_LEDGER_DATA_ATTRIBUTION=Data provided by CoinGecko (https://www.coingecko.com) — Powered by CoinGecko API (https://www.coingecko.com/en/api/)`
+- `COINGECKO_API_KEY` — your CoinGecko Pro key (environment only, sent as a header)
+- `SOLANA_RPC_URL` — optional read-only Solana RPC endpoint; defaults to the public mainnet-beta endpoint
+- `LONG_TAIL_LEDGER_DATA_ATTRIBUTION` — attribution line rendered in the memo
 
-The key is read from the environment and sent as a request header only. Check configuration names without printing secret values:
+Check configuration names without printing secret values:
 
 ```bash
 python3 long_tail_ledger.py check-config
 ```
 
-Live mode (read-only GET; no trading/custody/signing):
+Live mode (read-only; no trading/custody/signing):
 
 ```bash
-COINGECKO_API_KEY=... python3 long_tail_ledger.py live --token So11111111111111111111111111111111111111112
+export COINGECKO_API_KEY=your-key-here
+python3 long_tail_ledger.py live --token <solana-mint-address>
 ```
 
 ## How CoinGecko API is used
@@ -55,13 +56,13 @@ CoinGecko API data is the core evidence layer. The live adapter calls three read
 | `/onchain/networks/solana/tokens/{address}` | token name/symbol, GeckoTerminal on-chain data |
 | `/onchain/networks/solana/tokens/{address}/pools` | top pool by reserve, GeckoTerminal on-chain data |
 
-Each rendered figure keeps its source label and as-of time. Fields these endpoints do not source (holder count, top-holder share, mint/freeze authority, comparables) render as `Missing — not sourced; no figure invented.` On-chain lookups are best-effort: if one fails, the memo still renders and the failed field is declared missing. The live path is covered by mock-transport unit tests and was smoke-tested against the live API on 2026-12-10.
+Each rendered figure keeps its source label and as-of time. Fields these endpoints do not source (holder count, comparables) render as `Missing — not sourced; no figure invented.` On-chain lookups are best-effort: if one fails, the memo still renders and the failed field is declared missing. The live path is covered by mock-transport unit tests and was smoke-tested against the live API on 2026-12-10.
 
 Data attribution: Data provided by CoinGecko (https://www.coingecko.com) — Powered by CoinGecko API (https://www.coingecko.com/en/api/)
 
 ## How Solana is used
 
-The subject is Solana onchain tokens and pools (`network: solana`): the agent resolves a Solana mint, checks price/market data and the liquidity pools where the token actually trades via GeckoTerminal onchain data, and can use a read-only Solana RPC endpoint for token/pool account checks. It never signs transactions, never holds private keys, never trades, and never moves funds — research, monitoring, and reporting only.
+The subject is Solana onchain tokens and pools (`network: solana`): the agent resolves a Solana mint, checks price/market data and the liquidity pools where the token actually trades via GeckoTerminal onchain data, and runs read-only Solana JSON-RPC checks (`getAccountInfo` for mint/freeze authority and decimals, `getTokenLargestAccounts` + `getTokenSupply` for top-10 holder concentration) against `SOLANA_RPC_URL` or the public mainnet-beta endpoint. RPC failure degrades those fields to labelled missing; it never blocks the memo. It never signs transactions, never holds private keys, never trades, and never moves funds — research, monitoring, and reporting only.
 
 ## Screenshots
 
@@ -77,7 +78,7 @@ Built with AI coding assistance, consistent with the hackathon's AI-tool guidanc
 
 ## Limitations
 
-- Holder/security/comparable fields are not yet sourced by the live adapter and render as missing — by design, not filled with estimates.
+- Holder count and comparable fields are not sourced by the live adapter and render as missing — by design, not filled with estimates. Top-10 concentration uses the largest token accounts, which can include pool/vault accounts; the memo labels the source so a reviewer can judge.
 - Fixture output is illustrative sample data, not a real token assessment.
 - This tool is research support, not financial advice and not a buy/sell recommendation.
 

@@ -73,6 +73,23 @@ def fake_transport_factory(fail_paths=None):
     return transport
 
 
+FAKE_RPC_RESULTS = {
+    "getAccountInfo": {"value": {"data": {"parsed": {"info": {
+        "mintAuthority": None, "freezeAuthority": None, "decimals": 9}}}}},
+    "getTokenSupply": {"value": {"uiAmount": 1000.0, "decimals": 9}},
+    "getTokenLargestAccounts": {"value": [
+        {"address": "A", "uiAmount": 300.0}, {"address": "B", "uiAmount": 200.0}]},
+}
+
+
+def fake_rpc_adapter(fail=False):
+    def transport(url, payload):
+        if fail:
+            return 500, {"error": "boom"}
+        return 200, {"jsonrpc": "2.0", "id": 1, "result": FAKE_RPC_RESULTS[payload["method"]]}
+    return ledger.SolanaRpcAdapter("https://rpc.example", transport=transport)
+
+
 class LongTailLedgerTests(unittest.TestCase):
     def test_fixture_memo_labels_sample_traceability_missing_and_safety(self):
         memo = ledger.render_memo(ledger.load_fixture())
@@ -106,7 +123,7 @@ class LongTailLedgerTests(unittest.TestCase):
     def test_live_fetch_with_fake_transport_builds_live_memo_data(self):
         transport = fake_transport_factory()
         config = ledger.LiveConfig.from_env({"COINGECKO_API_KEY": "test-key-value"})
-        adapter = ledger.LiveDataAdapter(config, transport=transport)
+        adapter = ledger.LiveDataAdapter(config, transport=transport, rpc_adapter=fake_rpc_adapter())
         data = adapter.fetch_token_data(WSOL)
         self.assertTrue(data["live"])
         self.assertEqual(data["token"]["name"], "Wrapped SOL")
@@ -119,6 +136,9 @@ class LongTailLedgerTests(unittest.TestCase):
         self.assertEqual(liquidity["top_pool_liquidity_usd"]["value"], 45000000)
         self.assertEqual(liquidity["top_pool_name"]["value"], "Raydium SOL / USDC")
         self.assertIn("holder count", data["missing"])
+        self.assertEqual(data["sections"]["holders"]["top_10_holder_share_pct"]["value"], 50.0)
+        self.assertEqual(data["sections"]["security"]["mint_authority"]["value"], "none (revoked)")
+        self.assertEqual(data["sections"]["security"]["freeze_authority"]["value"], "none (revoked)")
         self.assertIn("On-chain data provided by GeckoTerminal", data["attribution"])
         memo = ledger.render_memo(data)
         self.assertIn("LIVE DATA", memo)
@@ -135,7 +155,7 @@ class LongTailLedgerTests(unittest.TestCase):
     def test_live_fetch_price_failure_fails_clearly(self):
         transport = fake_transport_factory(fail_paths={"price": True})
         config = ledger.LiveConfig.from_env({"COINGECKO_API_KEY": "test-key-value"})
-        adapter = ledger.LiveDataAdapter(config, transport=transport)
+        adapter = ledger.LiveDataAdapter(config, transport=transport, rpc_adapter=fake_rpc_adapter())
         with self.assertRaises(ledger.LiveFetchError) as ctx:
             adapter.fetch_token_data(WSOL)
         message = str(ctx.exception)
@@ -145,7 +165,7 @@ class LongTailLedgerTests(unittest.TestCase):
     def test_live_fetch_degrades_when_onchain_fails(self):
         transport = fake_transport_factory(fail_paths={"token": True, "pools": True})
         config = ledger.LiveConfig.from_env({"COINGECKO_API_KEY": "test-key-value"})
-        adapter = ledger.LiveDataAdapter(config, transport=transport)
+        adapter = ledger.LiveDataAdapter(config, transport=transport, rpc_adapter=fake_rpc_adapter())
         data = adapter.fetch_token_data(WSOL)
         self.assertEqual(data["sections"]["market"]["price_usd"]["value"], 60.95)
         self.assertEqual(data["token"]["name"], "Missing — not sourced")
@@ -153,6 +173,14 @@ class LongTailLedgerTests(unittest.TestCase):
         self.assertTrue(any("on-chain lookup failed" in item for item in data["missing"]))
         # Without on-chain data the GeckoTerminal line is not claimed.
         self.assertNotIn("GeckoTerminal", data["attribution"])
+
+    def test_live_fetch_degrades_when_rpc_fails(self):
+        transport = fake_transport_factory()
+        config = ledger.LiveConfig.from_env({"COINGECKO_API_KEY": "test-key-value"})
+        adapter = ledger.LiveDataAdapter(config, transport=transport, rpc_adapter=fake_rpc_adapter(fail=True))
+        data = adapter.fetch_token_data(WSOL)
+        self.assertEqual(data["sections"]["holders"], {})
+        self.assertTrue(any("Solana RPC lookup failed" in item for item in data["missing"]))
 
     def test_cli_fixture_smoke(self):
         proc = subprocess.run(

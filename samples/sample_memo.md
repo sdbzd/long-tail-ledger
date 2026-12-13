@@ -29,8 +29,8 @@
 - **Comparable Median Liquidity Usd:** Missing — not sourced; no figure invented. Source label: fixture: comparable median intentionally missing.
 
 ## Observations (not a recommendation)
-- Sample liquidity is below the local $50,000 review threshold; treat exit depth as a diligence question, not a verdict.
-- Sample top-10 holder concentration is at least 50%; holder distribution needs manual review.
+- Liquidity is below the local $50,000 review threshold; treat exit depth as a diligence question, not a verdict.
+- Top-10 holder concentration is at least 50%; holder distribution needs manual review.
 
 ## Missing data
 - 24h volume: Missing — not sourced; no figure invented.

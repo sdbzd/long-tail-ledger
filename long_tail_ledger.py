@@ -14,6 +14,7 @@ import argparse
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -31,6 +32,7 @@ GECKOTERMINAL_ATTRIBUTION = (
 )
 LIVE_ATTRIBUTION = DEFAULT_ATTRIBUTION + " — " + GECKOTERMINAL_ATTRIBUTION
 COINGECKO_PRO_BASE = "https://pro-api.coingecko.com/api/v3"
+DEFAULT_SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com"
 USER_AGENT = "Long-Tail-Ledger/0.1 (read-only memo CLI)"
 REQUEST_TIMEOUT_S = 15
 
@@ -100,6 +102,104 @@ def _default_transport(method: str, url: str, headers: dict[str, str]) -> tuple[
         raise LiveFetchError(f"Network error calling CoinGecko: {exc}") from exc
 
 
+# RPC transport: (url, payload_dict) -> (http_status, parsed_json).
+RpcTransport = Callable[[str, dict[str, Any]], tuple[int, Any]]
+
+
+def _default_rpc_transport(url: str, payload: dict[str, Any]) -> tuple[int, Any]:
+    body = json.dumps(payload).encode("utf-8")
+    request = urllib.request.Request(url, data=body, method="POST")
+    request.add_header("Content-Type", "application/json")
+    request.add_header("User-Agent", USER_AGENT)
+    try:
+        with urllib.request.build_opener(_NoRedirect()).open(request, timeout=REQUEST_TIMEOUT_S) as response:
+            return response.status, json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        try:
+            raw = exc.read().decode("utf-8", "replace")
+            parsed: Any = json.loads(raw) if raw else {}
+        except (ValueError, UnicodeDecodeError):
+            parsed = {}
+        return exc.code, parsed
+    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+        raise LiveFetchError(f"Network error calling Solana RPC: {exc}") from exc
+
+
+class SolanaRpcAdapter:
+    """Read-only Solana JSON-RPC checks: mint/freeze authority and the
+    largest token accounts' share of supply. No signing, no keys."""
+
+    def __init__(self, rpc_url: str | None = None, transport: RpcTransport | None = None):
+        self.rpc_url = rpc_url or DEFAULT_SOLANA_RPC_URL
+        self.transport = transport or _default_rpc_transport
+
+    def _call(self, method: str, params: list[Any]) -> Any:
+        # Public RPC endpoints rate-limit expensive calls (notably
+        # getTokenLargestAccounts) with HTTP 429; back off and retry.
+        for attempt, delay in enumerate((0, 2, 5, 10)):
+            if delay:
+                time.sleep(delay)
+            status, payload = self.transport(
+                self.rpc_url, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+            )
+            if status == 429 and attempt < 3:
+                continue
+            if status != 200 or not isinstance(payload, dict) or payload.get("error"):
+                raise LiveFetchError(f"Solana RPC {method} failed: HTTP {status}")
+            return payload.get("result")
+        raise LiveFetchError(f"Solana RPC {method} failed: HTTP 429")
+
+    def fetch_checks(self, token: str, now: str) -> tuple[dict[str, Any], dict[str, Any]]:
+        """Return (holders, security) metric dicts sourced from RPC."""
+        src = "live: Solana JSON-RPC (read-only)"
+        holders: dict[str, Any] = {}
+        security: dict[str, Any] = {}
+
+        info = self._call("getAccountInfo", [token, {"encoding": "jsonParsed"}]) or {}
+        parsed = (((info.get("value") or {}).get("data") or {}).get("parsed") or {}).get("info") or {}
+        if parsed:
+            security["mint_authority"] = {
+                "value": parsed.get("mintAuthority") or "none (revoked)",
+                "source": f"{src} getAccountInfo", "as_of": now,
+            }
+            security["freeze_authority"] = {
+                "value": parsed.get("freezeAuthority") or "none (revoked)",
+                "source": f"{src} getAccountInfo", "as_of": now,
+            }
+            if parsed.get("decimals") is not None:
+                security["decimals"] = {
+                    "value": parsed["decimals"],
+                    "source": f"{src} getAccountInfo", "as_of": now,
+                }
+
+        # Holder concentration is best-effort: if supply/largest-account
+        # calls fail (e.g. public RPC 429), keep the security checks
+        # already sourced above instead of discarding everything.
+        try:
+            supply = (self._call("getTokenSupply", [token]) or {}).get("value") or {}
+            total = supply.get("uiAmount")
+            largest = (self._call("getTokenLargestAccounts", [token]) or {}).get("value") or []
+        except LiveFetchError:
+            if security:
+                return holders, security
+            raise
+        amounts = [a.get("uiAmount") for a in largest if isinstance(a, dict) and isinstance(a.get("uiAmount"), (int, float))]
+        if amounts:
+            holders["largest_accounts_considered"] = {
+                "value": len(amounts), "source": f"{src} getTokenLargestAccounts", "as_of": now,
+            }
+            if isinstance(total, (int, float)) and total > 0:
+                holders["top_10_holder_share_pct"] = {
+                    "value": round(100.0 * sum(amounts[:10]) / total, 2), "unit": "%",
+                    "source": f"{src} getTokenLargestAccounts / getTokenSupply", "as_of": now,
+                }
+                holders["total_supply_ui"] = {
+                    "value": total, "source": f"{src} getTokenSupply", "as_of": now,
+                }
+        return holders, security
+
+
+
 class LiveDataAdapter:
     """Read-only live-data adapter over the CoinGecko Pro API.
 
@@ -109,13 +209,15 @@ class LiveDataAdapter:
       (GeckoTerminal on-chain data; best-effort, degrades to missing).
     - /onchain/networks/solana/tokens/{address}/pools — top pool by
       reserve (GeckoTerminal on-chain data; best-effort, degrades to missing).
-    Holder counts, top-holder shares, mint/freeze authority and comparables
-    are not sourced by these endpoints and render as missing.
+    Holder concentration and mint/freeze authority come from read-only
+    Solana JSON-RPC (see SolanaRpcAdapter); holder count and comparables
+    are not sourced and render as missing.
     """
 
-    def __init__(self, config: LiveConfig, transport: Transport | None = None):
+    def __init__(self, config: LiveConfig, transport: Transport | None = None, rpc_adapter: SolanaRpcAdapter | None = None):
         self.config = config
         self.transport = transport or _default_transport
+        self.rpc_adapter = rpc_adapter or SolanaRpcAdapter(config.solana_rpc_url)
 
     def _get(self, path: str, params: dict[str, str] | None = None) -> Any:
         url = COINGECKO_PRO_BASE + path
@@ -133,13 +235,7 @@ class LiveDataAdapter:
 
     def fetch_token_data(self, token: str) -> dict[str, Any]:
         now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        missing = [
-            "holder count",
-            "top-10 holder share",
-            "freeze authority status",
-            "mint authority status",
-            "comparable median liquidity",
-        ]
+        missing = ["holder count", "comparable median liquidity"]
         name = "Missing — not sourced"
         symbol = "Missing"
         used_onchain = False
@@ -240,6 +336,17 @@ class LiveDataAdapter:
         except LiveFetchError:
             missing.append("pool liquidity (live on-chain lookup failed)")
 
+        holders: dict[str, Any] = {}
+        security: dict[str, Any] = {}
+        try:
+            holders, security = self.rpc_adapter.fetch_checks(token, now)
+            if "top_10_holder_share_pct" not in holders:
+                missing.append("top-10 holder share (RPC returned no largest-account data)")
+            if not security:
+                missing.append("mint/freeze authority status (RPC returned no mint account)")
+        except LiveFetchError:
+            missing.append("holder concentration and mint/freeze authority (Solana RPC lookup failed)")
+
         return {
             "live": True,
             "token": {"name": name, "symbol": symbol, "network": "solana", "address": token},
@@ -247,8 +354,8 @@ class LiveDataAdapter:
             "sections": {
                 "market": market,
                 "liquidity": liquidity,
-                "holders": {},
-                "security": {},
+                "holders": holders,
+                "security": security,
                 "comparables": {},
             },
             "missing": missing,
@@ -302,9 +409,9 @@ def observations(data: dict[str, Any]) -> list[str]:
     concentration = ((sections.get("holders") or {}).get("top_10_holder_share_pct") or {}).get("value")
     notes: list[str] = []
     if isinstance(liquidity, (int, float)) and liquidity < 50000:
-        notes.append("Sample liquidity is below the local $50,000 review threshold; treat exit depth as a diligence question, not a verdict.")
+        notes.append("Liquidity is below the local $50,000 review threshold; treat exit depth as a diligence question, not a verdict.")
     if isinstance(concentration, (int, float)) and concentration >= 50:
-        notes.append("Sample top-10 holder concentration is at least 50%; holder distribution needs manual review.")
+        notes.append("Top-10 holder concentration is at least 50%; holder distribution needs manual review.")
     if not notes:
         notes.append("No threshold observation triggered from the available sourced fields.")
     return notes
