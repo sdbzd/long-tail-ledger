@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect width="1440" height="900" fill="#0d1117"/><rect width="1440" height="44" fill="#161b22"/>
+<circle cx="26" cy="22" r="8" fill="#ff5f56"/>
+<circle cx="52" cy="22" r="8" fill="#ffbd2e"/>
+<circle cx="78" cy="22" r="8" fill="#27c93f"/>
+<text x="110" y="29" font-family="monospace" font-size="17" fill="#8b949e">long-tail-ledger — traceability &amp; missing data</text>
+<text x="28" y="80" font-family="monospace" font-size="19" fill="#d29922" xml:space="preserve">- **Comparable Median Liquidity Usd:** Missing — not sourced; no figure invented. Source label: fixture:</text>
+<text x="28" y="106" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    comparable median intentionally missing.</text>
+<text x="28" y="132" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="158" font-family="monospace" font-size="19" font-weight="bold" fill="#58a6ff" xml:space="preserve">## Observations (not a recommendation)</text>
+<text x="28" y="184" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">- Sample liquidity is below the local $50,000 review threshold; treat exit depth as a diligence question,</text>
+<text x="28" y="210" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    not a verdict.</text>
+<text x="28" y="236" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">- Sample top-10 holder concentration is at least 50%; holder distribution needs manual review.</text>
+<text x="28" y="262" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="288" font-family="monospace" font-size="19" font-weight="bold" fill="#d29922" xml:space="preserve">## Missing data</text>
+<text x="28" y="314" font-family="monospace" font-size="19" fill="#d29922" xml:space="preserve">- 24h volume: Missing — not sourced; no figure invented.</text>
+<text x="28" y="340" font-family="monospace" font-size="19" fill="#d29922" xml:space="preserve">- holder count: Missing — not sourced; no figure invented.</text>
+<text x="28" y="366" font-family="monospace" font-size="19" fill="#d29922" xml:space="preserve">- freeze authority status: Missing — not sourced; no figure invented.</text>
+<text x="28" y="392" font-family="monospace" font-size="19" fill="#d29922" xml:space="preserve">- comparable median liquidity: Missing — not sourced; no figure invented.</text>
+<text x="28" y="418" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="444" font-family="monospace" font-size="19" font-weight="bold" fill="#58a6ff" xml:space="preserve">## Traceability</text>
+<text x="28" y="470" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| Field | Source label | As of |</text>
+<text x="28" y="496" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">|---|---|---|</text>
+<text x="28" y="522" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| `comparables.category` | fixture: category snapshot (sample) | sample time |</text>
+<text x="28" y="548" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| `comparables.comparable_median_liquidity_usd` | fixture: comparable median intentionally missing | sample</text>
+<text x="28" y="574" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    time |</text>
+<text x="28" y="600" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| `holders.holder_count` | fixture: holder count intentionally missing | sample time |</text>
+<text x="28" y="626" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| `holders.top_10_holder_share_pct` | fixture: top-holder snapshot (sample) | sample time |</text>
+<text x="28" y="652" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| `liquidity.largest_pool_share_pct` | fixture: Solana pool snapshot (sample) | sample time |</text>
+<text x="28" y="678" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| `liquidity.total_liquidity_usd` | fixture: Solana pool snapshot (sample) | sample time |</text>
+<text x="28" y="704" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| `market.market_cap_usd` | fixture: CoinGecko-like market snapshot (sample) | sample time |</text>
+<text x="28" y="730" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| `market.price_usd` | fixture: CoinGecko-like market snapshot (sample) | sample time |</text>
+<text x="28" y="756" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| `market.volume_24h_usd` | fixture: volume field intentionally missing | sample time |</text>
+<text x="28" y="782" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| `security.freeze_authority_status` | fixture: freeze authority intentionally missing | sample time |</text>
+<text x="28" y="808" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">| `security.mint_authority_status` | fixture: security-flag snapshot (sample) | sample time |</text>
+<text x="28" y="834" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="860" font-family="monospace" font-size="19" font-weight="bold" fill="#58a6ff" xml:space="preserve">## Safety and attribution</text>
+</svg>

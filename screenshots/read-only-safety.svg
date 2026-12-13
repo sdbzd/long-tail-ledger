@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect width="1440" height="900" fill="#0d1117"/><rect width="1440" height="44" fill="#161b22"/>
+<circle cx="26" cy="22" r="8" fill="#ff5f56"/>
+<circle cx="52" cy="22" r="8" fill="#ffbd2e"/>
+<circle cx="78" cy="22" r="8" fill="#27c93f"/>
+<text x="110" y="29" font-family="monospace" font-size="17" fill="#8b949e">long-tail-ledger — tests &amp; read-only safety</text>
+<text x="28" y="80" font-family="monospace" font-size="19" font-weight="bold" fill="#3fb950" xml:space="preserve">$ python3 -m unittest discover -s tests -v</text>
+<text x="28" y="106" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="132" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    (test_long_tail_ledger.LongTailLedgerTests.test_live_fetch_price_failure_fails_clearly) ... ok</text>
+<text x="28" y="158" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">test_live_fetch_with_fake_transport_builds_live_memo_data</text>
+<text x="28" y="184" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    (test_long_tail_ledger.LongTailLedgerTests.test_live_fetch_with_fake_transport_builds_live_memo_data)</text>
+<text x="28" y="210" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    ... ok</text>
+<text x="28" y="236" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">test_missing_metric_is_not_invented</text>
+<text x="28" y="262" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    (test_long_tail_ledger.LongTailLedgerTests.test_missing_metric_is_not_invented) ... ok</text>
+<text x="28" y="288" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">test_no_secret_patterns_anywhere_in_package</text>
+<text x="28" y="314" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    (test_long_tail_ledger.LongTailLedgerTests.test_no_secret_patterns_anywhere_in_package) ... ok</text>
+<text x="28" y="340" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">test_sample_memo_file_matches_current_render_byte_for_byte</text>
+<text x="28" y="366" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    (test_long_tail_ledger.LongTailLedgerTests.test_sample_memo_file_matches_current_render_byte_for_byte)</text>
+<text x="28" y="392" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    ... ok</text>
+<text x="28" y="418" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="444" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">----------------------------------------------------------------------</text>
+<text x="28" y="470" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">Ran 11 tests in 0.501s</text>
+<text x="28" y="496" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="522" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">OK</text>
+<text x="28" y="548" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="574" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">Read-only by design: no trading, no custody, no private keys,</text>
+<text x="28" y="600" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">no signing, no fund movement. Not financial advice.</text>
+<text x="28" y="626" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">Data provided by CoinGecko — Powered by CoinGecko API</text>
+</svg>

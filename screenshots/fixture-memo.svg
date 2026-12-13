@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+<rect width="1440" height="900" fill="#0d1117"/><rect width="1440" height="44" fill="#161b22"/>
+<circle cx="26" cy="22" r="8" fill="#ff5f56"/>
+<circle cx="52" cy="22" r="8" fill="#ffbd2e"/>
+<circle cx="78" cy="22" r="8" fill="#27c93f"/>
+<text x="110" y="29" font-family="monospace" font-size="17" fill="#8b949e">long-tail-ledger — fixture memo (SAMPLE DATA)</text>
+<text x="28" y="80" font-family="monospace" font-size="19" font-weight="bold" fill="#3fb950" xml:space="preserve">$ python3 long_tail_ledger.py fixture</text>
+<text x="28" y="106" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="132" font-family="monospace" font-size="19" font-weight="bold" fill="#58a6ff" xml:space="preserve"># Long-Tail Ledger memo</text>
+<text x="28" y="158" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="184" font-family="monospace" font-size="19" fill="#d29922" xml:space="preserve">&gt; **SAMPLE DATA — fixture mode.** Figures below are illustrative sample data, not live market results and</text>
+<text x="28" y="210" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    not a real token assessment.</text>
+<text x="28" y="236" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="262" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">- **Token:** Sample Long-Tail Token (SLTT)</text>
+<text x="28" y="288" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">- **Network:** solana</text>
+<text x="28" y="314" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">- **Address:** `SAMPLE_NOT_A_REAL_SOLANA_MINT`</text>
+<text x="28" y="340" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">- **Generated:** sample timestamp (fixture)</text>
+<text x="28" y="366" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="392" font-family="monospace" font-size="19" font-weight="bold" fill="#58a6ff" xml:space="preserve">## Market snapshot</text>
+<text x="28" y="418" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">- **Market Cap Usd:** 1234567 USD _(source: fixture: CoinGecko-like market snapshot (sample); as of: sample</text>
+<text x="28" y="444" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    time)_</text>
+<text x="28" y="470" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">- **Price Usd:** 0.0123 USD _(source: fixture: CoinGecko-like market snapshot (sample); as of: sample time)_</text>
+<text x="28" y="496" font-family="monospace" font-size="19" fill="#d29922" xml:space="preserve">- **Volume 24H Usd:** Missing — not sourced; no figure invented. Source label: fixture: volume field</text>
+<text x="28" y="522" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    intentionally missing.</text>
+<text x="28" y="548" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="574" font-family="monospace" font-size="19" font-weight="bold" fill="#58a6ff" xml:space="preserve">## Liquidity and pools</text>
+<text x="28" y="600" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">- **Largest Pool Share Pct:** 68 % _(source: fixture: Solana pool snapshot (sample); as of: sample time)_</text>
+<text x="28" y="626" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">- **Total Liquidity Usd:** 42000 USD _(source: fixture: Solana pool snapshot (sample); as of: sample time)_</text>
+<text x="28" y="652" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="678" font-family="monospace" font-size="19" font-weight="bold" fill="#58a6ff" xml:space="preserve">## Holder concentration</text>
+<text x="28" y="704" font-family="monospace" font-size="19" fill="#d29922" xml:space="preserve">- **Holder Count:** Missing — not sourced; no figure invented. Source label: fixture: holder count</text>
+<text x="28" y="730" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    intentionally missing.</text>
+<text x="28" y="756" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">- **Top 10 Holder Share Pct:** 57 % _(source: fixture: top-holder snapshot (sample); as of: sample time)_</text>
+<text x="28" y="782" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve"></text>
+<text x="28" y="808" font-family="monospace" font-size="19" font-weight="bold" fill="#58a6ff" xml:space="preserve">## Security flags</text>
+<text x="28" y="834" font-family="monospace" font-size="19" fill="#d29922" xml:space="preserve">- **Freeze Authority Status:** Missing — not sourced; no figure invented. Source label: fixture: freeze</text>
+<text x="28" y="860" font-family="monospace" font-size="19" fill="#e6edf3" xml:space="preserve">    authority intentionally missing.</text>
+</svg>

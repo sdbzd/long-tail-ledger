@@ -1,0 +1,90 @@
+{
+  "attribution": "Data provided by CoinGecko (https://www.coingecko.com) — Powered by CoinGecko API (https://www.coingecko.com/en/api/)",
+  "fixture": true,
+  "generated_at": "sample timestamp (fixture)",
+  "label": "SAMPLE DATA \u2014 illustrative fixture only; not live data, not a real token assessment",
+  "missing": [
+    "24h volume",
+    "holder count",
+    "freeze authority status",
+    "comparable median liquidity"
+  ],
+  "sections": {
+    "comparables": {
+      "category": {
+        "as_of": "sample time",
+        "source": "fixture: category snapshot (sample)",
+        "value": "sample category"
+      },
+      "comparable_median_liquidity_usd": {
+        "as_of": "sample time",
+        "source": "fixture: comparable median intentionally missing",
+        "value": null
+      }
+    },
+    "holders": {
+      "holder_count": {
+        "as_of": "sample time",
+        "source": "fixture: holder count intentionally missing",
+        "value": null
+      },
+      "top_10_holder_share_pct": {
+        "as_of": "sample time",
+        "source": "fixture: top-holder snapshot (sample)",
+        "unit": "%",
+        "value": 57
+      }
+    },
+    "liquidity": {
+      "largest_pool_share_pct": {
+        "as_of": "sample time",
+        "source": "fixture: Solana pool snapshot (sample)",
+        "unit": "%",
+        "value": 68
+      },
+      "total_liquidity_usd": {
+        "as_of": "sample time",
+        "source": "fixture: Solana pool snapshot (sample)",
+        "unit": "USD",
+        "value": 42000
+      }
+    },
+    "market": {
+      "market_cap_usd": {
+        "as_of": "sample time",
+        "source": "fixture: CoinGecko-like market snapshot (sample)",
+        "unit": "USD",
+        "value": 1234567
+      },
+      "price_usd": {
+        "as_of": "sample time",
+        "source": "fixture: CoinGecko-like market snapshot (sample)",
+        "unit": "USD",
+        "value": 0.0123
+      },
+      "volume_24h_usd": {
+        "as_of": "sample time",
+        "source": "fixture: volume field intentionally missing",
+        "value": null
+      }
+    },
+    "security": {
+      "freeze_authority_status": {
+        "as_of": "sample time",
+        "source": "fixture: freeze authority intentionally missing",
+        "value": null
+      },
+      "mint_authority_status": {
+        "as_of": "sample time",
+        "source": "fixture: security-flag snapshot (sample)",
+        "value": "sample: unknown"
+      }
+    }
+  },
+  "token": {
+    "address": "SAMPLE_NOT_A_REAL_SOLANA_MINT",
+    "name": "Sample Long-Tail Token",
+    "network": "solana",
+    "symbol": "SLTT"
+  }
+}
